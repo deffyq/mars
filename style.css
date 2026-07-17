@@ -1,0 +1,547 @@
+/* Temel Renk Değişkenleri ve Reset */
+:root {
+    --bg-dark: #0f0c1b;
+    --purple-primary: #3d1c73;
+    --purple-light: #6c35b4;
+    --accent-pink: #d946ef;
+    --accent-yellow: #facc15;
+    --text-light: #f3f4f6;
+    --text-muted: #9ca3af;
+    --white-cat: #ffffff;
+    --grey-tail: #888888;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Courier New', Courier, monospace; /* Retro piksel hissi için */
+}
+
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-light);
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* Derinlik katan yıldızlı mor arka plan */
+.bg-stars {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at center, #1e0b36 0%, #080311 100%);
+    z-index: -1;
+}
+
+/* Ekran Yönetimi */
+.screen {
+    display: none;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.screen.active {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Üst Bar (Header) */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: rgba(61, 28, 115, 0.4);
+    border-radius: 16px;
+    border: 2px solid var(--purple-light);
+    margin-bottom: 25px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.game-header h1 {
+    font-size: 1.8rem;
+    text-shadow: 0 0 10px var(--accent-pink);
+}
+
+.resources {
+    display: flex;
+    gap: 15px;
+}
+
+.resource-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    background: rgba(15, 12, 27, 0.8);
+    border: 2px solid var(--purple-light);
+    border-radius: 12px;
+    min-width: 110px;
+}
+
+.resource-card .emoji {
+    font-size: 1.5rem;
+}
+
+.resource-card .info {
+    display: flex;
+    flex-direction: column;
+}
+
+.resource-card .label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.resource-card .value {
+    font-weight: bold;
+    font-size: 1.1rem;
+}
+
+/* Buton Tasarımları */
+.btn {
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+.btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.btn-primary { background: var(--purple-light); color: white; border: 1px solid var(--accent-pink); }
+.btn-primary:hover:not(:disabled) { background: var(--accent-pink); transform: translateY(-2px); }
+
+.btn-success { background: #10b981; color: white; }
+.btn-success:hover:not(:disabled) { background: #059669; transform: translateY(-2px); }
+
+.btn-warning { background: var(--accent-yellow); color: #000; }
+.btn-warning:hover:not(:disabled) { background: #eab308; transform: scale(1.05); }
+
+.btn-danger { background: #ef4444; color: white; }
+.btn-danger:hover { background: #dc2626; }
+
+/* Ana Oyun Grid Yapısı */
+.game-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 25px;
+    flex-grow: 1;
+}
+
+/* Sol Panel: Mars ve Özelleştirilmiş Görsel */
+.cat-section {
+    background: rgba(30, 15, 55, 0.6);
+    border: 2px solid var(--purple-light);
+    border-radius: 20px;
+    padding: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: inset 0 0 20px rgba(108, 53, 180, 0.2);
+}
+
+.growth-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: var(--accent-pink);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+/* Mars'ın Beyaz Gövde & Gri Kuyruk Özelleştirmesi */
+.mars-avatar-wrapper {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50%;
+    margin-bottom: 20px;
+    border: 2px dashed var(--purple-light);
+}
+
+.mars-cat {
+    position: relative;
+    font-size: 5rem;
+    animation: purr 2s infinite ease-in-out;
+}
+
+/* Gri kuyruk ucunu emoji üzerine katmanlama simülasyonu */
+.cat-tail {
+    position: absolute;
+    right: -10px;
+    bottom: 5px;
+    font-size: 2.2rem;
+    filter: drop-shadow(0px 0px 1px var(--grey-tail)) grayscale(100%) brightness(0.65);
+    transform: rotate(25deg);
+    animation: tail-wag 3s infinite ease-in-out;
+}
+
+@keyframes purr {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05) translateY(-5px); }
+}
+
+@keyframes tail-wag {
+    0%, 100% { transform: rotate(25deg); }
+    50% { transform: rotate(45deg) translateX(3px); }
+}
+
+.cat-name {
+    font-size: 2rem;
+    margin-bottom: 5px;
+    color: var(--text-light);
+}
+
+.cat-status {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-bottom: 25px;
+}
+
+/* İlerleme Çubuğu (Progress Bar) */
+.progress-container {
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+.progress-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+}
+
+.progress-track {
+    width: 100%;
+    height: 16px;
+    background: #1b1632;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--purple-light);
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple-light), var(--accent-pink));
+    box-shadow: 0 0 10px var(--accent-pink);
+    transition: width 0.4s ease;
+}
+
+.action-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+/* Sağ Panel: 30 Günlük Yolculuk Haritası */
+.map-section {
+    background: rgba(20, 12, 40, 0.7);
+    border: 2px solid var(--purple-light);
+    border-radius: 20px;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+}
+
+.map-section h3 {
+    font-size: 1.4rem;
+    margin-bottom: 5px;
+}
+
+.map-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+}
+
+.map-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    overflow-y: auto;
+    padding-right: 5px;
+    max-height: 400px;
+}
+
+.day-card {
+    background: rgba(15, 12, 27, 0.9);
+    border: 2px solid #2e1a53;
+    border-radius: 12px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    position: relative;
+}
+
+.day-card:hover:not(.locked):not(.completed) {
+    border-color: var(--accent-pink);
+    transform: translateY(-3px);
+}
+
+.day-card.locked {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: #0f0b1a;
+}
+
+.day-card.completed {
+    background: rgba(61, 28, 115, 0.3);
+    border-color: #10b981;
+}
+
+.day-card.completed::after {
+    content: "✓";
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    color: #10b981;
+    font-weight: bold;
+    font-size: 0.8rem;
+}
+
+.day-num {
+    font-weight: bold;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.day-card.completed .day-num {
+    color: #10b981;
+}
+
+.day-reward {
+    font-size: 1.1rem;
+}
+
+.day-amount {
+    font-size: 0.7rem;
+    font-weight: bold;
+}
+
+/* Modallar / Bindirmeler (Overlay) */
+.overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 5, 20, 0.9);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity 0.3s ease;
+}
+
+.overlay.hidden {
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.overlay-card {
+    background: #251245;
+    border: 3px solid var(--accent-pink);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 500px;
+    text-align: center;
+    box-shadow: 0 0 30px var(--accent-pink);
+}
+
+.overlay-card h2 {
+    color: var(--accent-yellow);
+    margin-bottom: 15px;
+}
+
+.overlay-card p {
+    margin-bottom: 25px;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* DİNOZOR MİNİ OYUN ALANI */
+#dino-game-screen {
+    background: #0a0512;
+    align-items: center;
+    justify-content: center;
+}
+
+.dino-header {
+    width: 800px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.dino-title h2 {
+    font-size: 1.5rem;
+    color: var(--accent-yellow);
+}
+
+.dino-title p {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.dino-stats {
+    display: flex;
+    gap: 15px;
+}
+
+.stat-badge {
+    background: var(--purple-primary);
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--purple-light);
+    font-weight: bold;
+}
+
+.dino-container {
+    position: relative;
+    width: 800px;
+    height: 300px;
+    background: #140d24;
+    border: 4px solid var(--purple-light);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 20px rgba(108, 53, 180, 0.4);
+}
+
+#dino-canvas {
+    display: block;
+}
+
+/* Meteor Uyarısı */
+.meteor-alert {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    border: 2px solid #ffffff;
+    animation: blink-alert 0.5s infinite alternate;
+}
+
+@keyframes blink-alert {
+    0% { opacity: 0.3; transform: translateX(-50%) scale(0.95); }
+    100% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+}
+
+/* Dinozor Başlangıç Ekranı */
+.dino-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 10, 30, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.dino-overlay.hidden {
+    display: none;
+}
+
+.overlay-content {
+    text-align: center;
+    max-width: 600px;
+    padding: 20px;
+}
+
+.giant-emoji {
+    font-size: 4rem;
+    display: block;
+    margin-bottom: 15px;
+    animation: bounce 1s infinite alternate;
+}
+
+@keyframes bounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-15px); }
+}
+
+/* Dino Ödül Bildirimleri */
+.dino-rewards-panel {
+    margin-top: 20px;
+    width: 800px;
+    background: rgba(61, 28, 115, 0.2);
+    border: 1px solid var(--purple-light);
+    padding: 15px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.rewards-flex {
+    display: flex;
+    gap: 25px;
+    font-size: 1.1rem;
+}
+
+.rewards-flex strong {
+    color: var(--accent-yellow);
+}
+
+.animate-pulse {
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); box-shadow: 0 0 15px var(--accent-yellow); }
+}
+/* Mars'ın Saf Beyaz Gövdesi ve Hafif Gri Kuyruğu */
+.cat-body {
+    display: inline-block;
+    filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.9)); /* Beyaz parlama efekti */
+}
+
+.cat-tail {
+    position: absolute;
+    right: -8px;
+    bottom: 2px;
+    font-size: 2rem;
+    
+    /* Kuyruğu hafif gri yapmak için hassas piksel filtreleri */
+    filter: grayscale(100%) brightness(0.75) contrast(1.1);
+    
+    transform-origin: bottom left;
+    animation: tail-wag-soft 2.5s infinite ease-in-out;
+    transition: all 0.5s ease;
+}

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mars'ın Serüveni - Kedi Büyütme Oyunu</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Arka Plan Mor Parçacık Efekti İçin -->
+    <div class="bg-stars"></div>
+
+    <!-- HAVAİ FİŞEK VE ÖZEL MESAJ KATMANI -->
+    <canvas id="fireworks-canvas" style="position: fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:999;"></canvas>
+    <div id="special-message-overlay" class="overlay hidden" style="z-index: 1000; background: rgba(15, 5, 30, 0.85);">
+        <div class="overlay-card" style="border-color: var(--accent-yellow); box-shadow: 0 0 40px var(--accent-yellow);">
+            <span style="font-size: 4rem;">✨✨✨</span>
+            <h1 id="special-text" style="color: #ffffff; font-family: 'Courier New', monospace; font-size: 1.8rem; margin-top: 20px; line-height: 1.6;"></h1>
+            <button id="close-special-btn" class="btn btn-warning" style="margin-top: 30px;">Oyuna Başla 🐾</button>
+        </div>
+    </div>
+
+    <!-- İLK GİRİŞ / NICKNAME AYARLAR MODALI -->
+    <div id="nickname-overlay" class="overlay hidden">
+        <div class="overlay-card">
+            <h2>Kedi Dünyasına Hoş Geldin! 🐾</h2>
+            <p>Mars'ın serüvenine başlamadan önce lütfen sana nasıl hitap etmemizi istediğini yaz:</p>
+            <input type="text" id="nickname-input" placeholder="Nickname yazın..." style="width: 100%; padding: 12px; border-radius: 8px; border: 2px solid var(--purple-light); background: #1b1632; color: white; font-size: 1.1rem; text-align: center; margin-bottom: 20px; outline: none;">
+            <button id="save-nickname-btn" class="btn btn-primary" style="width: 100%;">Kaydet ve Başla</button>
+        </div>
+    </div>
+
+    <!-- ANA OYUN EKRANI -->
+    <div id="main-game" class="screen active">
+        <header class="game-header">
+            <div>
+                <h1>🐾 Mars'ın Serüveni</h1>
+                <p style="font-size: 0.85rem; color: var(--accent-pink); margin-top: 4px;">Hoş geldin, <span id="display-nickname">Oyuncu</span>!</p>
+            </div>
+            <div class="resources">
+                <div class="resource-card kiss">
+                    <span class="emoji">💋</span> 
+                    <div class="info">
+                        <span class="label">Öpücük</span>
+                        <span id="kisses-count" class="value">20</span>
+                    </div>
+                </div>
+                <div class="resource-card hug">
+                    <span class="emoji">🫂</span> 
+                    <div class="info">
+                        <span class="label">Sarılma</span>
+                        <span id="hugs-count" class="value">40</span>
+                    </div>
+                </div>
+                <div class="resource-card food">
+                    <span class="emoji">🐟</span> 
+                    <div class="info">
+                        <span class="label">Mama</span>
+                        <span id="food-count" class="value">0</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="game-layout">
+            <!-- Sol Panel: Kedi Mars ve Büyüme Alanı -->
+            <section class="cat-section">
+                <div class="cat-container">
+                    <div class="growth-badge">Seviye <span id="cat-level">1</span></div>
+                    <div class="mars-avatar-wrapper">
+                        <div class="mars-cat">
+                            <span class="cat-body">🐱</span>
+                            <span class="cat-tail">🐾</span>
+                        </div>
+                    </div>
+                    <h2 class="cat-name">Mars</h2>
+                    <p class="cat-status">Bugün çok acıktı! Gelişmek için mama bekliyor.</p>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar-labels">
+                            <span>Büyüme İlerlemesi</span>
+                            <span id="progress-text">0%</span>
+                        </div>
+                        <div class="progress-track">
+                            <div id="growth-progress" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="action-zone">
+                        <button id="buy-food-btn" class="btn btn-primary">
+                            🐟 Mama Satın Al (10 Öpücük / 20 Sarılma)
+                        </button>
+                        <button id="feed-btn" class="btn btn-success" disabled>
+                            🍽️ Mars'ı Besle (Büyüt)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Sağ Panel: 30 Günlük Yolculuk Haritası -->
+            <section class="map-section">
+                <h3>🗺️ 30 Günlük Sevgi Haritası</h3>
+                <p class="map-sub">Her gün sırayla sevgini göstererek ödülleri topla!</p>
+                <div id="map-grid" class="map-grid">
+                    <!-- JavaScript burayı 30 gün kartıyla dolduracak -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Mini Oyuna Geçiş Tetikleyicisi -->
+        <div id="dino-trigger-overlay" class="overlay hidden">
+            <div class="overlay-card">
+                <h2>Sevgimiz Tükendi mi? 🥺</h2>
+                <p>Mars'a mama alacak öpücük ve sarılma kalmadı! Ama üzülme, retro dinozor oyununu oynayarak yeni sevgiler kazanabilirsin!</p>
+                <button id="start-dino-btn" class="btn btn-warning animate-pulse">Rex Dünyasına Git</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DİNOZOR MİNİ OYUN EKRANI -->
+    <div id="dino-game-screen" class="screen">
+        <div class="dino-header">
+            <button id="back-to-main" class="btn btn-danger">← Haritaya Dön</button>
+            <div class="dino-title">
+                <h2>🦖 Piksel Dino Koşusu</h2>
+                <p>Yıldızlardan atla! Her 2 engelde 1 Sarılma, ardından 1 Öpücük kazan!</p>
+            </div>
+            <div class="dino-stats">
+                <div class="stat-badge">Kalan Süre: <span id="dino-timer">02:00</span></div>
+                <div class="stat-badge">Engeller: <span id="dino-score">0</span></div>
+            </div>
+        </div>
+
+        <div class="dino-container">
+            <canvas id="dino-canvas" width="800" height="300"></canvas>
+            <div id="meteor-warning" class="meteor-alert hidden">⚠️ UYARI: METEOR YAĞMURU BAŞLIYOR! ☄️</div>
+            <div id="dino-start-screen" class="dino-overlay">
+                <div class="overlay-content">
+                    <span class="giant-emoji">🦖</span>
+                    <h3>Zıplamak için [BOŞLUK] veya [YUKARI OK] Tuşuna Bas!</h3>
+                    <button id="play-dino-btn" class="btn btn-warning">Oyunu Başlat</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="dino-rewards-panel">
+            <h4>Anlık Toplanan Ödüller:</h4>
+            <div class="rewards-flex">
+                <span>💋 Öpücük: <strong id="dino-gained-kisses">0</strong></span>
+                <span>🫂 Sarılma: <strong id="dino-gained-hugs">0</strong></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modüllerimizin Yüklenmesi -->
+    <script src="js/dinosaur.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
